@@ -611,16 +611,42 @@ const effectInks=[
 function burst(g,t,style){
  const inks=effectInks[style],count=[17,16,12,15,18,12,17,16,14][style]
  for(let i=0;i<6;i++){
- const u=(t/3+i*.37)%1,alpha=Math.sin(Math.PI*u)
- if(alpha<.025)continue
+ const clock=(t/3+i*.37)%1
+ const u=Math.max(0,(clock-.12)/.88),alpha=Math.min(1,u*9)*Math.pow(1-u,.88)
+ if(clock>.988)continue
  g.save()
  g.translate([112,688,164,636,111,689][i],[205,210,425,465,581,625][i])
  g.lineCap='round';g.lineJoin='round'
+ // Rising fuse, then a short flash surrounded by a slower ring of embers.
+ const dot=(x,y,r,col,opacity)=>{
+ g.globalAlpha=opacity;g.fillStyle=col
+ if(style===7){const d=r>3?6:3;g.fillRect(Math.round(x/3)*3,Math.round(y/3)*3,d,d);return}
+ g.beginPath()
+ if(style===5||style===2){g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.lineTo(x-r,y);g.closePath()}
+ else g.ellipse(x,y,r,style===3?r*1.85:style===4?r*.62:r,0,0,tau)
+ if(style===6){g.strokeStyle=col;g.lineWidth=1.1;g.stroke()}else g.fill()
+ }
+ if(clock<.12){
+ for(let n=0;n<5;n++)dot(0,72*(1-clock/.12)**2+n*6,4-n*.65,inks[i%inks.length],clock*7*(1-n/5))
+ g.restore();continue
+ }
+ if(u<.22)dot(0,0,4+u*53,inks[i%inks.length],.58*(1-u/.22))
  for(let j=0;j<count;j++){
- const a=j*tau/count+(style===7?0:i*.37),r=(1-(1-u)**3)*(j%2?68:91)
+ const spin=[0,.78,.16,0,-.22,0,0,0,.12][style]
+ const a=j*tau/count+(style===7?0:i*.37)+spin*u
+ const r=(1-(1-u)**3)*(j%2?64:86)*(style===7?1:1+.085*Math.sin(13*i+j*5))
  const x=Math.cos(a)*r,y=Math.sin(a)*r,fall=u*u*(style===3?90:46)
  const ink=inks[(i+(style===1||style===4?j:0))%inks.length]
- g.strokeStyle=g.fillStyle=ink;g.globalAlpha=alpha*.88
+ if(u>.17){
+ const fade=Math.min(1,(u-.17)*6)*Math.sqrt(1-u)
+ const glow=.6+.4*Math.cos(u*23+j*3)
+ dot(x*1.065,y*1.065+fall,2+glow*1.9,ink,fade*glow)
+ if(j%2===0){
+ const d=.5+.12*Math.sin(j+i)
+ dot(x*d-y*.11,y*d+x*.11+fall*.7,style===4?6:2.6,inks[(i+1)%inks.length],fade*.8)
+ }
+ }
+ g.strokeStyle=g.fillStyle=ink;g.globalAlpha=alpha*.95
  if(style===7){
  for(let k=0;k<3;k++){
  const d=1-k*.13
@@ -636,10 +662,10 @@ function burst(g,t,style){
  }
  continue
  }
- const tail=.46+.47*u
+ const tail=.35+.61*u
  g.beginPath();g.moveTo(x*tail,y*tail+fall*.8)
  if(style===1){
- const twist=.2+.22*u
+ const twist=.09+.25*u
  g.quadraticCurveTo(x*.76-y*twist,y*.76+x*twist+fall,x,y+fall)
  g.lineWidth=6;g.stroke();g.strokeStyle='#ffda62';g.lineWidth=2;g.stroke()
  g.fillStyle='#ffbb20';g.beginPath();g.arc(x,y+fall,3,0,tau);g.fill()
@@ -668,7 +694,8 @@ function twinkles(g,phase,style){
  for(let i=0;i<count;i++){
  const a=i*2.4+.025*Math.sin(phase),r=151+i*79%207
  const x=400+Math.cos(a)*r,y=427+Math.sin(a)*r*.89+9*Math.sin(phase+i)
- const p=.5+.5*Math.cos(phase*3+i*5),k=(i%3?8:13)*(.22+p)
+ const p=(.5+.5*Math.cos(phase*(i%2?2:3)+i*5))**1.5,k=(i%3?8:13)*(.18+p)
+ if(p<.035)continue
  const ink=inks[style===0?0:i%inks.length]
  g.save();g.globalAlpha=.18+.8*p
  if(style===7){
@@ -680,6 +707,18 @@ function twinkles(g,phase,style){
  g.restore();continue
  }
  g.translate(x,y);g.scale(k,k);g.rotate(Math.sin(phase*2+i)*.36)
+ if(p>.65&&i%3===0){
+ g.save();g.fillStyle=ink;g.strokeStyle=ink;g.lineWidth=.1
+ g.globalAlpha=(p-.65)*1.75
+ for(let m=0;m<4;m++){
+ g.rotate(Math.PI/2);g.beginPath()
+ if(style===1){g.arc(0,0,1.48,.15,.93);g.stroke()}
+ else if(style===4){g.ellipse(1.5,.45,.29,.18,.55,0,tau);g.fill()}
+ else if(style===2||style===5){g.moveTo(.95,.8);g.lineTo(1.55,.9);g.lineTo(1.25,1.27);g.fill()}
+ else{g.moveTo(.74,.74);g.lineTo(1.15,1.15);g.stroke()}
+ }
+ g.restore()
+ }
  g.fillStyle=ink;g.strokeStyle='#fff7e1';g.lineWidth=.12;g.lineJoin='round'
  if(style===1||style===4){
  g.fillStyle=style===1?'#ffbe22':ink
