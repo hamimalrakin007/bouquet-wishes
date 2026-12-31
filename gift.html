@@ -97,6 +97,12 @@ body.open #card:not(:empty){animation-name:var(--entrance)}
 body:not(.open) .letter,body:not(.open) #seal{transition:none}
 [data-art="6"] #vine,[data-art="6"] #vine path{fill:var(--ink)}
 [data-art="6"] #vine path[fill="none"]{fill:none;stroke:var(--ink)}
+
+body,#stage{isolation:isolate}
+#landscape{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+#stage #landscape{position:absolute}
+#stage nav{border-radius:30px;background:#fffaf1d9;height:42px;margin:10px 0;padding:0 16px}
+@media(max-width:850px){#stage nav{margin:2px 0 6px;height:34px}#stage{background:#fff8ed}}
 </style>
 <button id="gift" aria-label="Open your bouquet">
 <span class="letter"><span class="caption">A little something for you</span>
@@ -693,11 +699,161 @@ function twinkles(g,phase,style){
  g.restore()
  }
 }
+// Paint the landscape once per style. Only foreground accents move.
+const sceneColors=[
+ ['#fff5e3','#f8d9c3','#ab6552','#89a271'],
+ ['#b4d1ec','#688dbb','#275080','#ffca4e'],
+ ['#ffedc7','#efb673','#267b83','#c95637'],
+ ['#b9e5ed','#ffcc89','#a34d36','#6b9fa3'],
+ ['#d8e5ef','#9ecac3','#668f82','#ce8db8'],
+ ['#fff0ac','#ffc389','#df3560','#318bc2'],
+ ['#f9f6ec','#e5dfd2','#514944','#938377'],
+ ['#e2daff','#a5a2e0','#7059a1','#ffa0b7'],
+ ['#faedd2','#dcb785','#8b542b','#b58545']
+]
+let scenery
+function landscape(m){
+ if(scenery?.styleId===m)return scenery
+ const cv=document.createElement('canvas')
+ cv.styleId=m;cv.width=cv.height=1200
+ const b=cv.getContext('2d');b.scale(1.5,1.5)
+ const [sky,ground,ink,light]=sceneColors[m]
+ let n=102
+ function rnd(){n=n*16807%2147483647;return n/2147483647}
+ function oval(x,y,w,h,color,a=1,rot=0){
+ b.globalAlpha=a;b.fillStyle=color;b.beginPath();b.ellipse(x,y,w,h,rot,0,tau);b.fill()
+ }
+ function shape(points,col,a=1){
+ b.globalAlpha=a;b.fillStyle=col;b.beginPath();for(const p of points)b.lineTo(...p);b.closePath();b.fill()
+ }
+ const g=b.createLinearGradient(0,0,0,800)
+ g.addColorStop(0,sky);g.addColorStop(.55,'#fffaf0');g.addColorStop(1,ground)
+ b.fillStyle=g;b.fillRect(0,0,800,800)
+ b.lineCap='round'
+ if(m===1){
+ for(let i=0;i<10500;i++){
+ const x=rnd()*800,y=rnd()*800
+ const dx=x-(x<400?88:713),dy=y-(y<400?105:688)
+ b.save();b.translate(x,y);b.rotate(Math.atan2(dy,dx)+1.3+.23*Math.sin(y/31))
+ b.strokeStyle=[ink,'#fdf6d6','#479abd','#305b95','#94d2d1'][i%5]
+ b.globalAlpha=.54;b.lineWidth=1+rnd()*4
+ b.beginPath();b.moveTo(-13,0);b.quadraticCurveTo(0,-4,15,1);b.stroke();b.restore()
+ }
+ for(const [x,y,r] of [[88,105,25],[713,105,17],[88,688,15],[713,688,23],[224,40,9],[566,756,11]]){
+ for(let j=5;j>=0;j--)oval(x,y,r+j*5,r+j*5,j%2?'#ffe383':light,.35)
+ oval(x,y,r*.75,r*.75,'#fff6b0')
+ }
+ }else if(m===2||m===5){
+ for(let i=0;i<32;i++){
+ const point=(a,r)=>[400+Math.cos(a)*r,400+Math.sin(a)*r]
+ const a=i*tau/32
+ shape([point(a,m===5?95:233+rnd()*140),point(a,610),point(a+tau/32,610)],m===5?'#ffbc38':[ink,light,ground,'#e29937'][i%4],m===5?.4:.7)
+ }
+ if(m===5)for(let x=0;x<810;x+=13)for(let y=0;y<810;y+=13){
+ const r=Math.min(4,Math.max(0,(Math.hypot(x-400,y-400)-255)/60))
+ oval(x,y,r,r,ink,.6)
+ }
+ }else if(m===3||m===7){
+ if(m===3)oval(679,131,63,63,'#ffbd57')
+ for(let j=0;j<4;j++){
+ const points=[[0,800]]
+ for(let x=0;x<=800;x+=m===7?10:2){
+ let y=575+j*63+35*Math.sin(x/81+j*2)-126*Math.pow(Math.cos(x/143),6)
+ if(m===7)y=10*Math.round(y/10)
+ else y+=38*Math.sin(x/40+j*1.5)
+ points.push([x,y]);if(m===7)points.push([x+10,y])
+ }
+ shape([...points,[800,800]],[light,ground,ink,m===7?'#51487d':'#683932'][j],.68)
+ }
+ }else if(m===4){
+ for(let i=0;i<4900;i++){
+ const x=rnd()*800,y=rnd()*800
+ oval(x,y,4+rnd()*20,2+rnd()*6,[ink,light,'#fff6d0','#84acd4','#c9a6d5'][i%5],.3,y>575?.04:rnd()-.5)
+ }
+ for(let i=0;i<44;i++)oval(rnd()*800,665+rnd()*140,15+rnd()*21,6+rnd()*6,ink,.48,rnd()*.2)
+ }else{
+ for(const side of [0,1])for(const flip of [0,1]){
+ b.save();b.translate(800*side,800*flip);b.scale(side?-1:1,flip?-1:1)
+ for(let i=0;i<3;i++){
+ b.save();b.rotate(-i*.43+.1)
+ b.globalAlpha=.52;b.strokeStyle=ink;b.lineWidth=m===6?1.2:2
+ b.beginPath();b.moveTo(0,0);b.quadraticCurveTo(60,112,36,260);b.stroke()
+ for(let j=1;j<11;j++){
+ const y=22*j,x=120*y/260-84*(y/260)**2
+ const dir=j%2?1:-1
+ oval(x+dir*12,y+10,8,20,m===6?'#fffaf0':light,.53,-dir*.78)
+ b.globalAlpha=.5;b.stroke()
+ }
+ b.restore()
+ }
+ b.restore()
+ }
+ if(m===8){b.globalAlpha=.64;b.strokeStyle=ink;b.strokeRect(14,14,772,772);b.strokeRect(19,19,762,762);for(const x of [44,756])for(const y of [44,756]){for(let k=0;k<12;k++)oval(x+13*Math.cos(k*tau/12),y+13*Math.sin(k*tau/12),12,4,ink,.68,k*tau/12);oval(x,y,6,6,ground)}}
+ }
+ const veil=b.createRadialGradient(400,390,126,400,390,535)
+ veil.addColorStop(0,'#fffdf7');veil.addColorStop(.51,'#fffaf1e0');veil.addColorStop(1,'#fffaf10a')
+ b.globalAlpha=1;b.fillStyle=veil;b.fillRect(0,0,800,800)
+ scenery=cv;return cv
+}
+function backdrop(b,m,t){
+ b.save();b.drawImage(landscape(m),0,0,800,800)
+ const [,ground,ink,light]=sceneColors[m]
+ for(let i=0;i<42;i++){
+ const a=i*2.4,d=314+(i*71%183),z=t+i*1.42
+ let x=400+Math.cos(a)*d+11*Math.sin(z),y=400+Math.sin(a)*d+15*Math.cos(z)
+ b.save();b.translate(m===7?Math.round(x/5)*5:x,m===7?Math.round(y/5)*5:y)
+ const ratio=b.canvas.width/b.canvas.height;b.scale(Math.min(1,1/ratio),Math.min(1,ratio))
+ b.globalAlpha=.32+.21*Math.sin(z*2)
+ b.strokeStyle=b.fillStyle=i%2?ink:light;b.lineWidth=2
+ if(m===7){
+ b.fillStyle=i%3?'#fff':light
+ b.fillRect(-3,-9,6,18);b.fillRect(-9,-3,18,6)
+ }else if(m===1){
+ b.rotate(z);b.strokeStyle=i%2?'#ffbf24':'#fff8be'
+ b.beginPath();b.arc(0,0,9+3*Math.sin(z),0,4.8);b.stroke()
+ b.beginPath();b.arc(0,0,4,0,tau);b.fill()
+ }else if(m===2||m===5){
+ b.rotate(a+.45*Math.sin(z));b.beginPath();b.moveTo(-9,-6);b.lineTo(9,0);b.lineTo(-5,8);b.closePath();if(m===2)b.fill();else b.stroke()
+ }else{
+ b.rotate(m===4?.16*Math.sin(z):a+.65*Math.sin(z))
+ b.beginPath();b.ellipse(0,0,m===4?18:10,m===3?8+5*Math.sin(z):4,0,0,tau)
+ if(m===6||m===3)b.stroke();else b.fill()
+ }
+ b.restore()
+ }
+ b.restore()
+}
+function mountBackdrop(){
+ const stage=$('stage'),bg=document.createElement('canvas')
+ bg.id='landscape';bg.setAttribute('aria-hidden','true')
+ const host=stage||document.body
+ host.prepend(bg)
+ const ctx=bg.getContext('2d')
+ let prev=-1,prevStyle=-1,clock=0,dirty=true
+ new ResizeObserver(()=>{dirty=true}).observe(bg)
+ function refresh(now){
+ const m=+state.art||0
+ if(dirty||prevStyle!==m||(!paused&&now-prev>=60)){
+ if(dirty){
+ const ratio=Math.min(1.5,devicePixelRatio||1)
+ bg.width=Math.min(1800,Math.round(bg.clientWidth*ratio));bg.height=Math.min(1800,Math.round(bg.clientHeight*ratio))
+ dirty=false
+ }
+ if(!paused)clock+=Math.min(100,now-prev)
+ prev=now;prevStyle=m
+ ctx.setTransform(bg.width/800,0,0,bg.height/800,0,0)
+ backdrop(ctx,m,clock*tau/18000)
+ }
+ if(paused)prev=now
+ requestAnimationFrame(refresh)
+ }
+ refresh(performance.now())
+}
 function frame(g,t,base,settings,size,opaque=false){
  const {wish,motion,tone,stars,fire,list}=settings
  g.save();g.setTransform(size/800,0,0,size/800,0,0)
  g.clearRect(0,0,800,800)
- if(opaque){g.fillStyle='#fff8ed';g.fillRect(0,0,800,800)}
+ if(opaque)backdrop(g,+settings.art||0,t*tau/6)
  const msg=wish.trim()
  if(!list.length){g.drawImage(base,0,0,800,800);g.restore();return}
  const phase=t*tau/6
@@ -768,6 +924,7 @@ $('pause').onclick=()=>{paused=!paused;controls()}
 controls()
 window.onhashchange=()=>location.reload()
 
+mountBackdrop()
 draw()
 document.fonts.ready.then(()=>draw())
 
