@@ -45,7 +45,9 @@ body.open{overflow:hidden}
 @keyframes noteIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.open #card:not(:empty){animation:none}}
 @media(max-height:500px){.caption{bottom:110%}.hint{top:112%}#signature.long{font-size:10px}}
-#mute{left:12px;right:auto;z-index:4}#mute[hidden]{display:none}</style>
+#mute{left:12px;right:auto;z-index:4}#mute[hidden]{display:none}@media(min-width:851px){#flowers{row-gap:0}#flowers canvas{max-height:10.5vh}#flowers button{padding:3px 0}}
+@media(max-width:430px){#flowers button{width:20%}}
+</style>
 <button id="gift" aria-label="Open your bouquet">
 <span class="letter"><span class="caption">A little something for you</span>
 <svg viewBox="0 0 480 312" aria-hidden="true">
@@ -61,7 +63,7 @@ body.open{overflow:hidden}
 <svg id="lid" viewBox="0 0 480 312" aria-hidden="true"><path fill="url(#rose)" stroke="#d9937c" stroke-width="2" d="M0 7Q0 0 8 0H472Q480 0 480 7L257 183Q240 195 223 183Z"/>
 <path fill="none" stroke="#fff1c9" stroke-width="3" stroke-dasharray="7 6" d="M18 8L226 171Q240 182 254 171L462 8"/></svg>
 <span id="signature" dir="auto"></span><span id="seal"></span><span class="hint">Tap to open</span></span></button><canvas id="paper" width="1600" height="1600" role="img"></canvas><article id="card" hidden aria-label="Personal message"></article><button id="mute" hidden>Mute</button><button id="pause">Pause</button><script>
-const $=id=>document.getElementById(id),screenCanvas=$('paper'),paper=document.createElement('canvas'),names=['daisy','tulip','rose','sunflower','peony','lavender','poppy','bluebell','eucalyptus','fern',"baby’s breath"],ribbons=['#f7e6bf','#87996b','#e36f63']
+const $=id=>document.getElementById(id),screenCanvas=$('paper'),paper=document.createElement('canvas'),names=['daisy','tulip','rose','sunflower','peony','lavender','poppy','bluebell','eucalyptus','fern',"baby’s breath","lily","cosmos","dahlia","hibiscus","anemone","hydrangea","lotus"],ribbons=['#f7e6bf','#87996b','#e36f63']
 paper.width=paper.height=1600;let c,seed
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 function at(x,y,a,s,f){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);f();c.restore()}
@@ -82,6 +84,62 @@ function leaf(x,y,a,s,col=green){at(x,y,a,s,()=>{
 function radial(n,f){for(let i=0;i<n;i++)at(0,0,i*6.283/n+rand()*.09,.9+rand()*.18,()=>f(i))}
 function heart(size,col,spots){oval(0,0,size,size*.93,col);for(let i=0;i<52;i++){let a=i*2.4,r=Math.sqrt(i/53)*size;oval(Math.sin(a)*r,Math.cos(a)*r,1.7,2,spots[i%spots.length])}}
 function flower(t){
+ if(t===11){
+ radial(6,i=>{
+ path('M0 2Q-23 -22 -12 -46L4 -75Q27 -30 0 2',i%2?'#f2b4bf':'#ffe1cb')
+ path('M0 0Q-4 -29 3 -63','#ce5475',3)
+ for(let j=0;j<7;j++)oval(rand()*15-8,-15-rand()*26,1.4,2,'#a03d56')
+ })
+ radial(6,()=>{path('M0 0L3 -24','#94a33b',2);oval(3,-25,3,5,'#b05a29',.6)})
+ return
+ }
+ if(t===12){
+ radial(8,i=>{
+ path('M0 0Q-26 -33 -19 -59L-7 -55L1 -65L10 -56L19 -60Q25 -25 0 0',i%2?'#dc4182':'#ed6298')
+ for(let j=-1;j<=1;j++)path('M0 -8L'+(j*11)+' -51','#ffb4ca',2)
+ })
+ heart(15,'#e89519',['#ffe365','#963515']);return
+ }
+ if(t===13){
+ for(let j=0;j<5;j++)at(0,0,.27*j,1-j*.17,()=>radial(13,()=>{
+ path('M0 0Q-29 -31 0 -70Q26 -33 0 0',['#bb3645','#e74b45','#f97943','#ffac55','#ffd376'][j])
+ path('M0 -11L0 -60','#ffe0a6',2)
+ }))
+ heart(8,'#fbac42',['#ffd66a']);return
+ }
+ if(t===14){
+ radial(5,()=>{
+ path('M0 0C-8 -11 -57 -30 -38 -53Q-28 -74 -7 -61Q15 -74 30 -50Q42 -26 0 0','#ed5151')
+ for(let j=-2;j<=2;j++)path('M0 0L'+j*11+' -48','#ff997c',2)
+ path('M0 0Q-22 -13 -11 -27L8 -10Z','#ad2041')
+ })
+ path('M0 0Q22 -12 40 -41','#ffc852',5)
+ for(let j=0;j<15;j++)oval(39+rand()*15-9,-40+rand()*18-7,3,3,'#ffda61')
+ return
+ }
+ if(t===15){
+ radial(9,i=>{oval(0,-33,21,34,i%2?'#a48be0':'#8970ce');path('M-5 -9Q0 -29 0 -55','#d2bbed',3)})
+ radial(22,()=>oval(0,-22,2,5,'#252246'))
+ heart(18,'#322448',['#574664','#221832']);return
+ }
+ if(t===16){
+ for(let j=0;j<26;j++){
+ const a=j*2.4,r=Math.sqrt(j)*10
+ at(Math.sin(a)*r,Math.cos(a)*r,a,.85+rand()*.25,()=>{
+ const col=['#609bd7','#95c6eb','#7388ce','#b1bbef'][j%4]
+ radial(4,()=>oval(0,-9,8,10,col))
+ oval(0,0,3,3,'#fff2bc')
+ })
+ }
+ return
+ }
+ if(t===17){
+ for(let j=0;j<3;j++)for(let k=-3;k<=3;k++)at(0,29,k*.49,1-j*.23,()=>{
+ path('M0 0Q-43 -31 0 -92Q44 -34 0 0',['#dc6b91','#f39bb1','#ffd1ce'][j])
+ path('M0 -6Q-3 -32 0 -84','#fff2d0',2)
+ })
+ oval(0,24,14,7,'#f9bc47');return
+ }
  if(t===0||t===3){
  let sun=t===3
  for(let j=0;j<2;j++)at(0,0,j*.24,1-j*.1,()=>radial(sun?12:8,i=>{
@@ -202,7 +260,7 @@ const slots=[[0,400,398],[1,315,301],[2,494,309],[3,202,388],[4,580,412],[5,401,
 
 function gift(){
  if(!location.hash)return {list:[0,1,4,3,6,7,8,5,9,10],h:0,b:2,wish:'Happy New Year 2027!',motion:'Wave',tone:'Berry',stars:true,fire:true}
- const match=/^#v[123]-([0-9a]{1,15})-([012])([012])([0-3])([0-3])([01])([01])([0-8])([0-8]?)-(.*)$/.exec(location.hash)
+ const match=/^#v[123]-([0-9a-h]{1,15})-([012])([012])([0-3])([0-3])([01])([01])([0-8])([0-8]?)-(.*)$/.exec(location.hash)
  if(!match||location.hash.length>4096)throw Error()
  const [,flowers,h,b,m,t,stars,fire,art,textArt,msg]=match
 
@@ -214,21 +272,41 @@ function gift(){
  }
  const [wish,recipient,sender,note,track='off',volume=0,effects=0,chime=false,crackle=false]=data
  if(!['off','0','1','2','3','4'].includes(track)||![volume,effects].every(x=>Number.isInteger(x)&&x>=0&&x<=100)||typeof chime!=='boolean'||typeof crackle!=='boolean')throw Error()
- return {track,volume,effects,chime,crackle,recipient,sender,note,art,textArt,list:Array.from(flowers,x=>parseInt(x,11)),h:+h,b:+b,motion:['Wave','Glow','Float','Still'][m],tone:['Berry','Gold','Pine','Plum'][t],stars:stars==='1',fire:fire==='1',wish:wish.slice(0,48)}
+ return {track,volume,effects,chime,crackle,recipient,sender,note,art,textArt,list:Array.from(flowers,x=>parseInt(x,36)),h:+h,b:+b,motion:['Wave','Glow','Float','Still'][m],tone:['Berry','Gold','Pine','Plum'][t],stars:stars==='1',fire:fire==='1',wish:wish.slice(0,48)}
 }
 let state
 try{state=gift()}catch{document.body.textContent='This bouquet link is incomplete. Please ask for a new link.';throw Error('Invalid bouquet')}
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,elapsed=0,last=0,recording=false
-function stylize(mode){
+function stylize(mode,centers){
  if(!mode)return
  const src=document.createElement('canvas'),w=src.width=src.height=800
  const q=src.getContext('2d',{willReadFrequently:true})
- q.drawImage(paper,0,0,w,w)
+ q.drawImage(c.canvas,0,0,w,w)
  const pixels=q.getImageData(0,0,w,w).data
  c.clearRect(0,0,w,w)
  if(mode===7){
- const small=document.createElement('canvas');small.width=small.height=100
- small.getContext('2d').drawImage(src,0,0,100,100)
+ const small=document.createElement('canvas'),N=160
+ small.width=small.height=N
+ const ctx=small.getContext('2d')
+ ctx.drawImage(src,0,0,N,N)
+ const raw=ctx.getImageData(0,0,N,N).data,img=ctx.createImageData(N,N)
+ const palette=['38233f','684150','ab6650','c78656','dfa964','f3cd88','ffe9ad','fff4dd','f9cb31','ed8d20','ef6937','af2949','e84358','ff8275','ffb59c','c83e83','f576a9','ffbcd0','654093','9562c5','be92ec','dec6ff','3d5d99','618bcc','93c6e4','304e4a','456338','628641','8eaa50','b5d47b','82aa90','ccd4cd'].map(h=>h.match(/../g).map(a=>parseInt(a,16)))
+ for(let i=N;i<N*N-N;i++){
+ const k=i*4,solid=j=>raw[4*j+3]>90
+ const top=solid(i-N),left=solid(i-1),bottom=solid(i+N),right=solid(i+1)
+ if(!solid(i)){
+ if(top||left||bottom||right)img.data.set([66,43,62,255],k)
+ continue
+ }
+ const light=!top||!left?27:!bottom||!right?-35:((i+Math.floor(i/N))%2?4:-4)
+ let best=Infinity,choice
+ for(const rgb of palette){
+ const cost=(raw[k]+light-rgb[0])**2+1.3*(raw[k+1]+light-rgb[1])**2+(raw[k+2]+light-rgb[2])**2
+ if(cost<best){best=cost;choice=rgb}
+ }
+ img.data.set(choice,k);img.data[k+3]=255
+ }
+ ctx.putImageData(img,0,0)
  c.imageSmoothingEnabled=false;c.drawImage(small,0,0,w,w);c.imageSmoothingEnabled=true;return
  }
  if(mode===8){c.filter='sepia(1) contrast(1.3)';c.drawImage(src,0,0);c.filter='none';return}
@@ -270,22 +348,82 @@ function stylize(mode){
  for(let i=0;i<46000;i++){
  const x=Math.floor(rand()*w),y=Math.floor(rand()*w),k=(y*w+x)*4
  if(pixels[k+3]<70)continue
- let a=Math.atan2(y-300,x-400)+1.6+.7*Math.sin(x*.035+y*.013)
- let v=rand()*78-32
+ let a=Math.atan2(y-604,x-400)+.18*Math.sin(x*.035+y*.013)
+ let curl=1
+ if(mode===1&&centers){
+ let distance=115**2
+ for(const p of centers){
+ const dx=x-p.x,dy=y-p.y,d=dx*dx+dy*dy
+ if(d<distance){
+ distance=d;curl=p.long?.47:Math.min(.96,.26+Math.sqrt(d)*.011)
+ a=Math.atan2(dy,dx)+1.18+.38*Math.sin(Math.sqrt(d)*.12)+.17*Math.cos(x*.06)
+ }
+ }
+ }
+ let v=rand()*65-27
  const col=[0,1,2].map(j=>Math.round(pixels[k+j]*(mode===1?1.35:.83)+(mode===1?-53:50)+v))
  c.strokeStyle=c.fillStyle='rgb('+col.join(',')+')';c.globalAlpha=.83
  c.beginPath()
  if(mode===1){
- c.lineWidth=2+rand()*3;c.moveTo(x,y);c.quadraticCurveTo(x+10*Math.cos(a),y+10*Math.sin(a),x+19*Math.cos(a+.25),y+19*Math.sin(a+.25));c.stroke()
+ const len=(7+rand()*11)*curl,angle=a+.26
+ c.lineWidth=2+curl*(1+rand()*2);c.moveTo(x,y)
+ c.quadraticCurveTo(x+len*.54*Math.cos(a),y+len*.54*Math.sin(a),x+len*Math.cos(angle),y+len*Math.sin(angle))
+ const body=c.strokeStyle
+ c.strokeStyle='#172f57';c.globalAlpha=.32;c.stroke()
+ c.lineWidth*=.76;c.strokeStyle=body;c.globalAlpha=.99;c.stroke()
+ c.lineWidth=.95;c.strokeStyle=rand()<.7?'#ffe991':'#83d5ed';c.globalAlpha=.48;c.stroke()
  }else{c.ellipse(x,y,4+rand()*6,3+rand()*4,rand()-.5,0,7);c.fill()}
  }
  c.restore()
 }
+// Cache drawn pieces once. Stems pivot at the tie, with a smaller nod at each bloom.
+function gardenLayer(plant,head,paintPiece){
+ const previous=c
+ const tile=document.createElement('canvas')
+ tile.width=tile.height=1600
+ c=tile.getContext('2d',{willReadFrequently:true})
+ c.scale(2,2)
+ paintPiece()
+ const after=seed
+ if(+state.art){if(+state.art!==7)texture(tile);stylize(+state.art,plant?.centers)}
+ let x=0,y=0,w=800,h=800
+ if(plant&&!+state.art){
+ const radius=head?(plant.long?240:100)*plant.s:165
+ x=Math.max(0,Math.floor(Math.min(plant.x,head?plant.x:400)-radius))
+ y=Math.max(0,Math.floor(plant.y-radius))
+ w=Math.min(800,Math.ceil(Math.max(plant.x,head?plant.x:400)+radius))-x
+ h=Math.min(800,Math.ceil(head?plant.y+radius:650))-y
+ }
+ const sprite=document.createElement('canvas')
+ sprite.width=w*2;sprite.height=h*2
+ sprite.getContext('2d').drawImage(tile,-2*x,-2*y)
+ if(!+state.art){c=sprite.getContext("2d");texture(sprite)}
+ tile.width=tile.height=0
+ paper.layers.push({sprite,plant,head,x,y,w,h})
+ c=previous;seed=after
+}
+function breeze(g,base,phase){
+ for(const {sprite,plant,head,x,y,w,h} of base.layers){
+ g.save()
+ if(plant){
+ const lag=(plant.x-400)*.002+plant.y*.001
+ const angle=.012*Math.sin(phase-lag)+.005*Math.sin(2*phase+plant.x*.03)
+ g.translate(plant.pivot,604);g.rotate(angle);g.translate(-plant.pivot,-604)
+ if(head){
+ g.translate(plant.x,plant.y);g.rotate(.021*Math.sin(2*phase+plant.y*.04))
+ g.translate(-plant.x,-plant.y)
+ }
+ }
+ if(base.pixel)g.imageSmoothingEnabled=false;g.drawImage(sprite,x,y,w,h)
+ g.restore()
+ }
+}
 function draw(){
+ paper.layers=[];paper.pixel=+state.art===7
  seed=88;c=paper.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,800,800)
  let {list,h,b}=state,n=list.length
  if(n){
- at(400,604,0,1,()=>holder(h))
+ gardenLayer(null,false,()=>at(400,604,0,1,()=>holder(h)))
  let order=list.map((t,i)=>i);if(n>=6){let rank=[5,6,7,8,9,12,13,1,2,3,4,14,0,10,11].filter(i=>i<n);let used=new Set();for(let j=0;j<n;j++)if([5,7,8,9,10].includes(list[j])){order[j]=rank.shift();used.add(order[j])}let rest=list.map((_,j)=>j).filter(j=>!used.has(j));list.forEach((t,j)=>{if(![5,7,8,9,10].includes(t))order[j]=rest.shift()})}let seq=list.map((t,j)=>{let i=order[j];
  let [,x,y]=slots[i],long=[5,7,8,9,10].includes(t)
  if(n===1)y=277
@@ -296,11 +434,21 @@ function draw(){
  if(t===10)x=Math.max(188,Math.min(612,x));let a=Math.atan2(x-400,604-y)*.76
  return {x,y,t,a,long,s:(n<4?1.24:n<11?1.09:.97)*(long?.96:1)}
  }).sort((a,b)=>a.y-b.y)
- seq.forEach(({x,y,t,a,s})=>at(x,y,0,1,()=>stem(t,x,y,a,s,400+(rand()-.5)*62,604)))
- seq.sort((a,b)=>Number(b.long)-Number(a.long)).forEach(({x,y,t,a,s})=>at(x,y,a,s,()=>flower(t)))
+ const stalk=p=>{p.pivot=400+(rand()-.5)*62;at(p.x,p.y,0,1,()=>stem(p.t,p.x,p.y,p.a,p.s,p.pivot,604))}
+ const bloom=p=>at(p.x,p.y,p.a,p.s,()=>flower(p.t))
+ const heads=seq.slice().sort((a,b)=>Number(b.long)-Number(a.long))
+ if(+state.art){
+ // Apply spatial art filters across the whole spray to preserve their patterns.
+ gardenLayer({pivot:400,x:400,y:300,centers:heads},false,()=>{seq.forEach(stalk);heads.forEach(bloom)})
+ }else{
+ seq.forEach(p=>gardenLayer(p,false,()=>stalk(p)))
+ heads.forEach(p=>gardenLayer(p,true,()=>bloom(p)))
+ }
+ gardenLayer(null,false,()=>{
  if(h===0)at(400,604,0,1,fold)
  at(400,604,0,1,()=>bow(b))
- texture(paper);stylize(+state.art)
+ })
+
  }else{
  c.fillStyle='#806855';c.font='36px hand';c.textAlign='center';c.fillText('Pick a flower to begin',400,390)
  }
@@ -321,8 +469,8 @@ function lettering(g,mode,ink){
  const b=tile.getContext('2d');b.fillStyle=ink;b.fillRect(0,0,64,64)
  if(mode===1){
  for(let j=-10;j<80;j+=5){
- b.strokeStyle=['#fac450','#25649a',ink,'#95c5c3'][j/5+4&3];b.lineWidth=2
- b.beginPath();b.moveTo(0,j);b.bezierCurveTo(18,j-14,46,j+14,64,j);b.stroke()
+ b.strokeStyle=['#ffd34c','#2451a2',ink,'#74cfdf'][j/5+4&3];b.lineWidth=3.5
+ b.beginPath();b.moveTo(0,j);b.bezierCurveTo(19,j-28,45,j+28,64,j);b.stroke()
  }
  }else if(mode===2){
  for(let i=0;i<16;i++){
@@ -358,8 +506,10 @@ function frame(g,t,base,settings,size,opaque=false){
  }
  g.restore()
  }
- if(msg)g.drawImage(base,43,94,714,714)
- else g.drawImage(base,0,0,800,800)
+ g.save()
+ if(msg){g.translate(43,94);g.scale(714/800,714/800)}
+ breeze(g,base,phase)
+ g.restore()
  if(stars)for(let i=0;i<53;i++){
  let a=i*2.4+.025*Math.sin(phase),r=145+(i*79%219)
  let x=400+Math.cos(a)*r,y=420+Math.sin(a)*r*.9+9*Math.sin(phase+i)
@@ -388,7 +538,7 @@ function frame(g,t,base,settings,size,opaque=false){
  const key='pixel'+ink+l
  if(!textures.has(key)){
  const tile=document.createElement('canvas');tile.width=Math.ceil(g.measureText(l).width*.26)+6;tile.height=26
- const b=tile.getContext('2d');b.fillStyle=ink;b.font='bold 16px monospace';b.textAlign='center';b.fillText(l,tile.width/2,19)
+ const b=tile.getContext('2d');b.fillStyle=ink;b.font='bold 16px monospace';b.textAlign='center';b.fillText(l,tile.width/2,19);const glyph=b.getImageData(0,0,tile.width,26);for(let j=3;j<glyph.data.length;j+=4)glyph.data[j]=glyph.data[j]>94?255:0;b.putImageData(glyph,0,0)
  if(textures.size>150)textures.clear()
  textures.set(key,tile)
  }
@@ -415,7 +565,7 @@ function frame(g,t,base,settings,size,opaque=false){
 function render(){frame(preview,elapsed,paper,state,1600)}
 function tick(now){
  if(now-last>=32){
- if(!paused&&state.list.length&&(state.fire||state.stars||state.motion!=='Still')){
+ if(!paused&&state.list.length){
  elapsed=(elapsed+Math.min(100,now-last)/1000)%6;render()
  }
  last=now
@@ -424,7 +574,7 @@ function tick(now){
 }
 
 function controls(){
- $('pause').hidden=!state.stars&&!state.fire&&(!state.wish||state.motion==='Still')
+ $('pause').hidden=false
  $('pause').textContent=paused?'Play':'Pause'
 }
 $('pause').onclick=()=>{paused=!paused;controls()}
